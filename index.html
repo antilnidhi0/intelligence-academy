@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Intelligence Academy — Operation Cycle Secure</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Nunito:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0d1b2e;--bg2:#1a3a5c;--gold:#c9a84c;--teal:#2e75b6;--teal2:#4ecdc4;
+  --card:#eaf2fb;--success:#27ae60;--error:#e74c3c;--warn:#f39c12;
+  --white:#f0f4f8;--dim:rgba(240,244,248,0.55);--panel:rgba(20,45,80,0.92);
+}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:'Nunito',sans-serif;color:var(--white)}
+#app{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+
+/* GRID BACKGROUND */
+#app::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(46,117,182,0.06) 1px,transparent 1px),linear-gradient(90deg,rgba(46,117,182,0.06) 1px,transparent 1px);background-size:40px 40px;pointer-events:none}
+#app::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(46,117,182,0.15) 0%,transparent 70%);pointer-events:none}
+
+/* SCREENS */
+.scr{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;z-index:10;animation:fadeIn .3s ease}
+.scr.on{display:flex}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── TYPOGRAPHY ── */
+.bio-logo{font-family:'Orbitron',monospace;font-size:clamp(11px,2vw,14px);letter-spacing:6px;color:var(--teal2);text-transform:uppercase;margin-bottom:6px}
+.mission-title{font-family:'Orbitron',monospace;font-size:clamp(18px,3.5vw,32px);font-weight:900;text-transform:uppercase;letter-spacing:2px;text-align:center}
+.classified{font-family:'Orbitron',monospace;font-size:11px;letter-spacing:4px;color:var(--gold);text-transform:uppercase;border:1px solid var(--gold);padding:3px 12px;border-radius:3px;display:inline-block}
+
+/* ── BUTTONS ── */
+.btn{background:linear-gradient(135deg,var(--teal),#1a5a9e);color:#fff;border:none;padding:12px 32px;border-radius:8px;font-size:15px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;transition:all .15s;letter-spacing:1px;border:1px solid rgba(78,205,196,.3)}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(46,117,182,.4)}
+.btn:active{transform:translateY(0)}
+.btn-gold{background:linear-gradient(135deg,var(--gold),#a87c2a);border-color:rgba(201,168,76,.3)}
+.btn-ghost{background:transparent;border:2px solid var(--teal2);color:var(--teal2);padding:9px 24px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;transition:all .15s}
+.btn-ghost:hover{background:rgba(78,205,196,.1)}
+
+/* ── CARDS ── */
+.dossier{background:var(--panel);border:1px solid rgba(201,168,76,.25);border-radius:14px;padding:24px;backdrop-filter:blur(8px);position:relative;overflow:hidden}
+.dossier::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+
+/* ── HUD / CHROME ── */
+#mission-chrome{position:absolute;top:0;left:0;right:0;display:none;z-index:20;padding:10px 16px;background:rgba(10,22,40,.9);backdrop-filter:blur(8px);border-bottom:1px solid rgba(201,168,76,.2);align-items:center;gap:12px}
+#mission-chrome.on{display:flex}
+.chrome-score{font-family:'Orbitron',monospace;font-size:13px;color:var(--gold)}
+.chrome-title{font-family:'Orbitron',monospace;font-size:12px;color:var(--teal2);flex:1;text-align:center;letter-spacing:2px}
+.chrome-back{background:transparent;border:1px solid rgba(255,255,255,.2);color:var(--dim);padding:4px 14px;border-radius:20px;font-size:11px;cursor:pointer;font-family:'Nunito',sans-serif;transition:all .15s}
+.chrome-back:hover{border-color:var(--teal2);color:var(--teal2)}
+
+/* ── HANDLER ── */
+#handler{position:absolute;bottom:12px;right:16px;display:none;z-index:30;align-items:flex-end;gap:10px;max-width:340px}
+#handler.on{display:flex}
+.handler-bubble{background:rgba(26,58,92,.97);border:1px solid var(--teal);border-radius:12px 12px 4px 12px;padding:12px 16px;font-size:13px;line-height:1.6;color:var(--white);max-width:280px;box-shadow:0 4px 16px rgba(0,0,0,.4)}
+.handler-name{font-size:10px;letter-spacing:2px;color:var(--teal2);font-weight:800;margin-bottom:3px;text-transform:uppercase}
+.handler-avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#2e75b6,#4ecdc4);display:flex;align-items:center;justify-content:center;font-size:24px;border:2px solid var(--teal2);flex-shrink:0}
+.dis-bubble{border-color:var(--error);background:rgba(60,20,20,.95)}
+.dis-name{color:var(--error)}
+
+/* ── TOAST / FEEDBACK ── */
+#toast{position:absolute;top:70px;left:50%;transform:translateX(-50%);z-index:50;display:none;background:var(--panel);border:2px solid;border-radius:12px;padding:12px 24px;font-size:14px;font-weight:700;text-align:center;pointer-events:none;white-space:nowrap;animation:toastIn .3s ease}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(-10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+/* ══════════════════════════════════════
+   TITLE SCREEN
+══════════════════════════════════════ */
+#s-title{background:radial-gradient(ellipse at 50% 20%,#1a3a5c 0%,#0d1b2e 70%)}
+.title-seal{width:100px;height:100px;border-radius:50%;background:rgba(201,168,76,.1);border:3px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:40px;margin:0 auto 16px;box-shadow:0 0 30px rgba(201,168,76,.2)}
+.title-main{font-family:'Orbitron',monospace;font-size:clamp(22px,5vw,48px);font-weight:900;color:var(--gold);text-shadow:0 0 30px rgba(201,168,76,.4);letter-spacing:3px;text-align:center;line-height:1.1}
+.title-op{font-family:'Orbitron',monospace;font-size:clamp(10px,2.5vw,16px);color:var(--teal2);letter-spacing:5px;margin-top:6px;text-align:center}
+.title-tag{color:var(--dim);font-size:14px;font-style:italic;margin:12px 0 20px;text-align:center}
+.agent-input{background:rgba(255,255,255,.07);border:2px solid rgba(78,205,196,.3);border-radius:8px;padding:11px 18px;color:var(--white);font-size:16px;font-family:'Nunito',sans-serif;width:280px;text-align:center;transition:border .2s;outline:none}
+.agent-input:focus{border-color:var(--teal2)}
+.agent-input::placeholder{color:rgba(255,255,255,.3)}
+
+/* ══════════════════════════════════════
+   MISSION HUB
+══════════════════════════════════════ */
+#s-hub{background:radial-gradient(ellipse at 50% 10%,#1a3a5c 0%,#0d1b2e 80%)}
+.hub-header{text-align:center;margin-bottom:24px}
+.hub-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;max-width:920px;width:100%}
+.mission-folder{background:var(--panel);border:1px solid rgba(201,168,76,.2);border-radius:12px;padding:18px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.mission-folder::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(78,205,196,.04),transparent);opacity:0;transition:opacity .2s}
+.mission-folder:hover:not(.locked){transform:translateY(-4px);box-shadow:0 8px 24px rgba(46,117,182,.3);border-color:var(--gold)}
+.mission-folder:hover:not(.locked)::after{opacity:1}
+.mission-folder.locked{opacity:.45;cursor:not-allowed}
+.mission-folder.done{border-color:var(--success);background:rgba(39,174,96,.08)}
+.mf-num{font-family:'Orbitron',monospace;font-size:11px;letter-spacing:3px;color:var(--gold);margin-bottom:4px}
+.mf-name{font-size:14px;font-weight:800;color:var(--white);margin-bottom:6px;line-height:1.3}
+.mf-topic{font-size:11px;color:var(--dim);line-height:1.4}
+.mf-status{position:absolute;top:12px;right:12px;font-size:18px}
+.agent-bar{background:var(--panel);border-radius:10px;padding:10px 20px;max-width:920px;width:100%;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;border:1px solid rgba(255,255,255,.08)}
+.agent-id{font-family:'Orbitron',monospace;font-size:12px;color:var(--teal2)}
+.total-score{font-family:'Orbitron',monospace;font-size:14px;color:var(--gold)}
+
+/* ══════════════════════════════════════
+   MISSION 1 — SEQUENCE THE CODE
+══════════════════════════════════════ */
+#s-m1{padding-top:60px}
+.m1-vault{background:rgba(0,0,0,.3);border:2px solid var(--gold);border-radius:16px;padding:20px;max-width:600px;width:100%;margin:0 auto;text-align:center}
+.m1-slots{display:flex;gap:10px;justify-content:center;margin:16px 0;flex-wrap:wrap}
+.phase-slot{width:clamp(110px,20vw,135px);height:80px;border:2px dashed rgba(201,168,76,.4);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:12px;color:rgba(255,255,255,.3);background:rgba(0,0,0,.2);position:relative;transition:all .2s;font-family:'Orbitron',monospace;flex-direction:column;gap:4px}
+.phase-slot.filled{border-style:solid;border-color:var(--teal2);background:rgba(46,117,182,.15);color:var(--white)}
+.phase-slot.correct{border-color:var(--success);background:rgba(39,174,96,.15)}
+.phase-slot.wrong{border-color:var(--error);background:rgba(231,76,60,.15);animation:shake .3s ease}
+.slot-num{position:absolute;top:4px;left:8px;font-size:10px;color:var(--gold);font-family:'Orbitron',monospace}
+.phase-icon{font-size:22px}
+.phase-name{font-size:10px;font-weight:700;text-align:center;line-height:1.2}
+.m1-tray{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px;min-height:80px}
+.phase-card{width:clamp(100px,18vw,125px);height:72px;background:linear-gradient(135deg,#1a3a5c,#0d2440);border:2px solid var(--gold);border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:grab;user-select:none;transition:all .2s;flex-direction:column;gap:4px;touch-action:none}
+.phase-card:hover{transform:scale(1.05);box-shadow:0 4px 16px rgba(201,168,76,.3)}
+.phase-card.dragging{opacity:.4;transform:scale(.95)}
+.phase-card.placed{opacity:0;pointer-events:none}
+.m1-timer{font-family:'Orbitron',monospace;font-size:24px;color:var(--gold);margin-bottom:8px}
+.m1-timer.urgent{color:var(--error);animation:timerPulse .5s ease infinite}
+@keyframes timerPulse{0%,100%{opacity:1}50%{opacity:.4}}
+.timer-bar{height:6px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden;margin:6px 0}
+.timer-fill{height:100%;background:var(--teal2);border-radius:3px;transition:width .1s linear,background .5s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* ══════════════════════════════════════
+   MISSION 2 — MYTH BUSTER
+══════════════════════════════════════ */
+#s-m2{padding-top:60px}
+.m2-card{width:min(480px,92vw);min-height:140px;background:linear-gradient(135deg,#132840,#0d1b2e);border:2px solid var(--gold);border-radius:16px;padding:24px;position:relative;display:flex;align-items:center;justify-content:center;text-align:center;transition:transform .2s}
+.m2-card.flip{animation:cardFlip .4s ease}
+@keyframes cardFlip{0%{transform:rotateY(0)}50%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
+.m2-stamp{position:absolute;top:10px;right:10px;font-family:'Orbitron',monospace;font-size:10px;letter-spacing:2px;padding:3px 8px;border-radius:4px;font-weight:900;opacity:0;transition:opacity .3s}
+.m2-stamp.show{opacity:1}
+.m2-stamp.myth{background:var(--error);color:#fff}
+.m2-stamp.fact{background:var(--success);color:#fff}
+.m2-statement{font-size:clamp(13px,2.5vw,16px);line-height:1.6;font-weight:600;color:var(--white)}
+.m2-counter{font-family:'Orbitron',monospace;font-size:12px;color:var(--dim);text-align:center;margin-bottom:10px}
+.m2-progress{height:4px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden;max-width:480px;width:92vw;margin-bottom:14px}
+.m2-prog-fill{height:100%;background:var(--gold);transition:width .3s}
+.m2-btns{display:flex;gap:14px;margin-top:16px}
+.m2-btn{flex:1;padding:12px 20px;border-radius:10px;font-size:14px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;border:none;transition:all .15s;letter-spacing:1px;display:flex;align-items:center;justify-content:center;gap:6px}
+.m2-btn:hover{transform:translateY(-2px)}
+.m2-fact-btn{background:linear-gradient(135deg,var(--success),#1e8449);color:#fff;box-shadow:0 3px 12px rgba(39,174,96,.3)}
+.m2-myth-btn{background:linear-gradient(135deg,var(--error),#c0392b);color:#fff;box-shadow:0 3px 12px rgba(231,76,60,.3)}
+.m2-score-badge{font-family:'Orbitron',monospace;font-size:13px;color:var(--gold);text-align:center;margin-top:6px}
+
+/* ══════════════════════════════════════
+   MISSION 3 — 4-6 HOUR STAKEOUT
+══════════════════════════════════════ */
+#s-m3{padding-top:60px}
+.m3-clock-wrap{position:relative;width:220px;height:220px;margin:0 auto 20px}
+.m3-clock{width:220px;height:220px;border-radius:50%;background:rgba(10,25,45,.9);border:3px solid var(--gold);position:relative;display:flex;align-items:center;justify-content:center;box-shadow:0 0 30px rgba(201,168,76,.15)}
+.clock-center{width:10px;height:10px;border-radius:50%;background:var(--gold);position:absolute;z-index:5}
+.clock-hand{position:absolute;bottom:50%;left:50%;transform-origin:bottom center;border-radius:3px;transition:transform .5s cubic-bezier(.4,2,.55,.96)}
+.clock-hour{width:4px;height:60px;background:var(--white);margin-left:-2px}
+.clock-minute{width:2.5px;height:80px;background:var(--teal2);margin-left:-1.25px}
+.clock-label{position:absolute;font-family:'Orbitron',monospace;font-size:9px;color:var(--dim)}
+.m3-scenarios{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:600px;width:100%;margin-bottom:14px}
+.scenario-btn{flex:1;min-width:140px;background:var(--panel);border:2px solid rgba(201,168,76,.2);border-radius:10px;padding:10px 14px;cursor:pointer;transition:all .2s;text-align:center}
+.scenario-btn:hover{border-color:var(--gold)}
+.scenario-btn.active{border-color:var(--teal2);background:rgba(46,117,182,.2)}
+.scenario-btn.done-ok{border-color:var(--success);background:rgba(39,174,96,.1)}
+.scenario-btn.done-bad{border-color:var(--error)}
+.sc-name{font-size:12px;font-weight:800;color:var(--white)}
+.sc-desc{font-size:10px;color:var(--dim);margin-top:2px}
+.m3-time-slots{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:560px;width:100%;margin-top:12px}
+.time-slot{padding:8px 14px;background:rgba(26,58,92,.7);border:1px solid rgba(78,205,196,.25);border-radius:8px;cursor:pointer;font-size:13px;font-weight:700;transition:all .15s;font-family:'Orbitron',monospace}
+.time-slot:hover{border-color:var(--teal2);background:rgba(46,117,182,.2)}
+.time-slot.selected{border-color:var(--gold);background:rgba(201,168,76,.15);color:var(--gold)}
+.hygiene-bar-wrap{max-width:400px;width:90%;margin:12px auto}
+.hygiene-bar-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);margin-bottom:4px}
+.hygiene-bar{height:14px;background:rgba(255,255,255,.1);border-radius:7px;overflow:hidden}
+.hygiene-fill{height:100%;background:linear-gradient(90deg,var(--success),var(--teal2));border-radius:7px;transition:width .6s ease,background .5s}
+
+/* ══════════════════════════════════════
+   MISSION 4 — SAFE HOUSE
+══════════════════════════════════════ */
+#s-m4{padding-top:60px}
+.safehouse{width:min(440px,90vw);height:260px;background:linear-gradient(180deg,#0f2035 0%,#1a3a5c 100%);border:3px solid var(--teal);border-radius:16px;position:relative;overflow:hidden;margin:0 auto 16px;cursor:default}
+.sh-label{position:absolute;top:8px;left:50%;transform:translateX(-50%);font-family:'Orbitron',monospace;font-size:10px;letter-spacing:3px;color:var(--teal2)}
+.sh-grid{position:absolute;inset:30px 20px 20px;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(4,1fr);gap:3px}
+.sh-cell{border-radius:4px;background:rgba(255,255,255,.04);border:1px solid rgba(78,205,196,.08);transition:all .2s;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px}
+.sh-cell:hover:not(.filled){background:rgba(46,117,182,.2);border-color:rgba(78,205,196,.3)}
+.sh-cell.filled{background:rgba(231,76,60,.35);border-color:rgba(231,76,60,.6);animation:cellIn .2s ease}
+.sh-cell.swept{background:rgba(39,174,96,.15);border-color:rgba(39,174,96,.3);animation:cellOut .3s ease}
+@keyframes cellIn{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes cellOut{from{background:rgba(231,76,60,.35)}to{background:rgba(39,174,96,.1)}}
+.sh-status{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-family:'Orbitron',monospace;font-size:11px;color:var(--dim);white-space:nowrap}
+.m4-controls{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.m4-tool{padding:10px 20px;border-radius:8px;font-size:13px;font-weight:800;cursor:pointer;border:2px solid;font-family:'Nunito',sans-serif;transition:all .15s;display:flex;align-items:center;gap:6px}
+.tool-build{background:rgba(231,76,60,.15);border-color:var(--error);color:var(--white)}
+.tool-build.active{background:rgba(231,76,60,.3)}
+.tool-sweep{background:rgba(39,174,96,.12);border-color:var(--success);color:var(--white)}
+.tool-sweep.active{background:rgba(39,174,96,.25)}
+.m4-phase-label{font-family:'Orbitron',monospace;font-size:12px;letter-spacing:3px;text-align:center;margin-bottom:8px}
+.m4-progress{width:min(440px,90vw);height:8px;background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden;margin:8px auto}
+.m4-prog-fill{height:100%;background:var(--error);border-radius:4px;transition:width .3s}
+.m4-reflect{max-width:500px;width:95%;margin:0 auto}
+.reflect-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.reflect-opt{background:rgba(26,58,92,.8);border:2px solid rgba(78,205,196,.2);border-radius:10px;padding:13px;cursor:pointer;font-size:13px;line-height:1.5;transition:all .15s;text-align:left}
+.reflect-opt:hover{border-color:var(--teal2);background:rgba(46,117,182,.15)}
+.reflect-opt.selected-ok{border-color:var(--success);background:rgba(39,174,96,.15)}
+.reflect-opt.selected-bad{border-color:var(--error);background:rgba(231,76,60,.1)}
+
+/* ══════════════════════════════════════
+   MISSION 5 — GADGET LAB
+══════════════════════════════════════ */
+#s-m5{padding-top:60px}
+.gadget-scenarios{max-width:740px;width:100%;margin:0 auto}
+.scenario-header{text-align:center;margin-bottom:16px}
+.sc-title{font-family:'Orbitron',monospace;font-size:clamp(13px,2.5vw,16px);color:var(--teal2);margin-bottom:6px}
+.sc-question{font-size:14px;color:var(--white);line-height:1.6;max-width:480px;margin:0 auto 16px}
+.gadgets-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.gadget-card{width:clamp(160px,28vw,200px);background:var(--panel);border:2px solid rgba(201,168,76,.2);border-radius:14px;padding:16px;cursor:pointer;transition:all .2s;text-align:center}
+.gadget-card:hover{transform:translateY(-4px);box-shadow:0 8px 24px rgba(46,117,182,.3);border-color:var(--gold)}
+.gadget-card.selected-ok{border-color:var(--success);background:rgba(39,174,96,.12)}
+.gadget-card.selected-bad{border-color:var(--error);background:rgba(231,76,60,.08)}
+.gadget-icon{font-size:36px;margin-bottom:8px}
+.gadget-name{font-weight:800;font-size:14px;margin-bottom:4px;font-family:'Orbitron',monospace;font-size:12px;color:var(--teal2)}
+.gadget-desc{font-size:11px;color:var(--dim);line-height:1.4}
+.gadget-stamp{font-family:'Orbitron',monospace;font-size:9px;letter-spacing:1px;margin-top:6px;padding:3px 8px;border-radius:4px}
+.sc-dots{display:flex;gap:8px;justify-content:center;margin-bottom:16px}
+.sc-dot{width:32px;height:6px;border-radius:3px;background:rgba(255,255,255,.15);transition:background .3s}
+.sc-dot.active{background:var(--gold)}
+.sc-dot.done{background:var(--success)}
+.rationale-box{background:rgba(26,58,92,.6);border:1px solid rgba(78,205,196,.2);border-radius:10px;padding:12px 16px;font-size:13px;line-height:1.6;color:var(--teal2);margin-top:12px;max-width:460px;display:none}
+.rationale-box.show{display:block}
+
+/* ══════════════════════════════════════
+   DEBRIEF
+══════════════════════════════════════ */
+#s-debrief{background:radial-gradient(ellipse at 50% 20%,#1a3a5c 0%,#0d1b2e 80%)}
+.badge-award{width:100px;height:100px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:44px;margin:0 auto 16px;animation:badgePop .7s cubic-bezier(.34,1.56,.64,1)}
+@keyframes badgePop{0%{transform:scale(0) rotate(-20deg)}100%{transform:scale(1) rotate(0)}}
+.debrief-pts{font-family:'Orbitron',monospace;font-size:28px;font-weight:900;color:var(--gold);text-align:center;margin:8px 0}
+.debrief-text{max-width:500px;text-align:center;font-size:15px;line-height:1.7;color:var(--dim);margin:0 auto 20px}
+
+/* ══════════════════════════════════════
+   GRADUATION
+══════════════════════════════════════ */
+#s-grad{background:radial-gradient(ellipse at 50% 20%,#1a3a5c 0%,#0d1b2e 80%)}
+.cert-wrap{background:linear-gradient(135deg,rgba(26,58,92,.9),rgba(10,25,45,.95));border:3px solid var(--gold);border-radius:20px;padding:32px;max-width:540px;width:95%;text-align:center;position:relative;overflow:hidden}
+.cert-wrap::before{content:'CLASSIFIED';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-30deg);font-family:'Orbitron',monospace;font-size:80px;font-weight:900;color:rgba(201,168,76,.04);letter-spacing:10px;pointer-events:none;white-space:nowrap}
+.cert-seal{font-size:56px;margin-bottom:12px}
+.cert-title{font-family:'Orbitron',monospace;font-size:clamp(16px,3vw,22px);font-weight:900;color:var(--gold);margin-bottom:4px}
+.cert-name{font-size:clamp(18px,4vw,28px);font-weight:800;color:var(--white);margin:12px 0 4px;font-family:'Orbitron',monospace}
+.cert-badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+.cert-badge{font-size:24px;title:attr(data-label)}
+.cert-rank{font-family:'Orbitron',monospace;font-size:11px;letter-spacing:4px;color:var(--teal2);margin-top:8px}
+
+/* ══════════════════════════════════════
+   AGENT PROFILE
+══════════════════════════════════════ */
+.score-breakdown{max-width:520px;width:95%;background:var(--panel);border-radius:12px;border:1px solid rgba(255,255,255,.08);overflow:hidden;margin:12px auto}
+.sb-row{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px}
+.sb-row:last-child{border:none}
+.sb-name{color:var(--dim)}
+.sb-pts{font-family:'Orbitron',monospace;color:var(--gold);font-weight:700}
+
+/* RESPONSIVE */
+@media(max-width:480px){
+  .m1-slots,.m1-tray{gap:6px}.phase-slot,.phase-card{width:90px;height:68px}
+  .m2-card{min-height:120px}.m2-btns{flex-direction:column;gap:8px}
+  .reflect-options{grid-template-columns:1fr}
+  .gadgets-row{gap:8px}.gadget-card{width:140px}
+  .hub-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- MISSION CHROME -->
+<div id="mission-chrome">
+  <div class="chrome-score">⭐ <span id="chrome-score-val">0</span></div>
+  <div class="chrome-title" id="chrome-title">OPERATION CYCLE SECURE</div>
+  <button class="chrome-back" onclick="goHub()">← HUB</button>
+</div>
+
+<!-- HANDLER -->
+<div id="handler">
+  <div class="handler-bubble" id="handler-bubble">
+    <div class="handler-name" id="handler-name">Dr. Priya</div>
+    <div id="handler-text">Welcome, Agent.</div>
+  </div>
+  <div class="handler-avatar" id="handler-avatar">👩‍🔬</div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- ═══════════ TITLE ═══════════ -->
+<div class="scr on" id="s-title">
+  <div class="title-seal">🔬</div>
+  <div class="classified" style="margin-bottom:10px">B.I.O. — Classified</div>
+  <div class="title-main">INTELLIGENCE<br>ACADEMY</div>
+  <div class="title-op">Operation: Cycle Secure</div>
+  <div class="title-tag">"Agents in training. Science as their weapon."</div>
+  <div style="margin-bottom:10px;font-size:13px;color:var(--dim);text-align:center">Enter your Agent ID to begin:</div>
+  <input class="agent-input" id="agent-name-input" type="text" placeholder="Agent Codename" maxlength="24" autocomplete="off">
+  <button class="btn btn-gold" style="margin-top:14px" onclick="startMission()">INITIATE BRIEFING →</button>
+  <p style="color:var(--dim);font-size:11px;margin-top:16px;letter-spacing:2px">NCERT CLASS 7 · MENSTRUAL HEALTH EDUCATION</p>
+</div>
+
+<!-- ═══════════ HUB ═══════════ -->
+<div class="scr" id="s-hub">
+  <div class="hub-header">
+    <div class="bio-logo">B.I.O. Mission Command</div>
+    <div class="mission-title" style="font-size:clamp(16px,3vw,24px);margin-bottom:4px">OPERATION: CYCLE SECURE</div>
+  </div>
+  <div class="agent-bar">
+    <div class="agent-id">AGENT: <span id="hub-agent-name">—</span></div>
+    <div class="total-score">TOTAL: <span id="hub-total">0</span> / 500 PTS</div>
+  </div>
+  <div class="hub-grid" id="hub-grid">
+    <!-- rendered by JS -->
+  </div>
+  <button class="btn-ghost" style="margin-top:16px" onclick="checkGraduation()" id="grad-btn" style="display:none">VIEW GRADUATION →</button>
+</div>
+
+<!-- ═══════════ MISSION 1 ═══════════ -->
+<div class="scr" id="s-m1">
+  <div class="m1-vault">
+    <div class="bio-logo">Mission 01</div>
+    <div class="mission-title" style="font-size:clamp(14px,2.5vw,20px);margin-bottom:10px">SEQUENCE THE CODE</div>
+    <div style="font-size:12px;color:var(--dim);margin-bottom:10px">Drag the phase cards into the correct order (1→4)</div>
+    <div class="m1-timer" id="m1-timer">60</div>
+    <div class="timer-bar"><div class="timer-fill" id="m1-timer-bar"></div></div>
+    <div class="m1-slots" id="m1-slots">
+      <div class="phase-slot" id="slot-0"><span class="slot-num">1</span><span style="opacity:.4;font-size:10px">DROP HERE</span></div>
+      <div class="phase-slot" id="slot-1"><span class="slot-num">2</span><span style="opacity:.4;font-size:10px">DROP HERE</span></div>
+      <div class="phase-slot" id="slot-2"><span class="slot-num">3</span><span style="opacity:.4;font-size:10px">DROP HERE</span></div>
+      <div class="phase-slot" id="slot-3"><span class="slot-num">4</span><span style="opacity:.4;font-size:10px">DROP HERE</span></div>
+    </div>
+    <div class="m1-tray" id="m1-tray"></div>
+    <button class="btn" style="margin-top:12px;width:100%" id="m1-check-btn" onclick="checkM1()" disabled>CHECK SEQUENCE →</button>
+  </div>
+</div>
+
+<!-- ═══════════ MISSION 2 ═══════════ -->
+<div class="scr" id="s-m2">
+  <div class="bio-logo" style="text-align:center;margin-bottom:6px">Mission 02</div>
+  <div class="mission-title" style="font-size:clamp(14px,2.5vw,20px);margin-bottom:12px">OPERATION MYTH-BUSTER</div>
+  <div class="m2-counter" id="m2-counter">Report 1 of 10</div>
+  <div class="m2-progress"><div class="m2-prog-fill" id="m2-prog-fill" style="width:0%"></div></div>
+  <div class="m2-card" id="m2-card">
+    <div class="m2-stamp" id="m2-stamp"></div>
+    <div class="m2-statement" id="m2-statement">Loading intel report...</div>
+  </div>
+  <div class="m2-score-badge">SCORE: <span id="m2-score">0</span> pts &nbsp;|&nbsp; STREAK: <span id="m2-streak">0</span></div>
+  <div class="m2-btns">
+    <button class="m2-btn m2-myth-btn" onclick="classifyM2('MYTH')">🚫 DISINFORMATION</button>
+    <button class="m2-btn m2-fact-btn" onclick="classifyM2('FACT')">✅ VERIFIED INTEL</button>
+  </div>
+</div>
+
+<!-- ═══════════ MISSION 3 ═══════════ -->
+<div class="scr" id="s-m3">
+  <div class="bio-logo" style="text-align:center;margin-bottom:4px">Mission 03</div>
+  <div class="mission-title" style="font-size:clamp(13px,2.5vw,18px);margin-bottom:10px">THE 4–6 HOUR STAKEOUT</div>
+  <div class="m3-scenarios" id="m3-scenarios">
+    <div class="scenario-btn active" id="sc-0" onclick="selectScenario(0)"><div class="sc-name">📚 SCHOOL DAY</div><div class="sc-desc">Standard 12hr day</div></div>
+    <div class="scenario-btn" id="sc-1" onclick="selectScenario(1)"><div class="sc-name">🏃 SPORTS EVENT</div><div class="sc-desc">8hr active day</div></div>
+    <div class="scenario-btn" id="sc-2" onclick="selectScenario(2)"><div class="sc-name">🌙 OVERNIGHT</div><div class="sc-desc">12hr night mission</div></div>
+  </div>
+  <div style="font-size:13px;color:var(--dim);text-align:center;margin-bottom:8px" id="m3-question">When should you next change your pad?</div>
+  <div class="m3-clock-wrap">
+    <div class="m3-clock" id="m3-clock">
+      <div class="clock-center"></div>
+      <div class="clock-hand clock-hour" id="clock-hour" style="transform:rotate(0deg) translateX(-50%)"></div>
+      <div class="clock-hand clock-minute" id="clock-minute" style="transform:rotate(0deg) translateX(-50%)"></div>
+      <!-- Hour labels -->
+      <div class="clock-label" style="top:6px;left:50%;transform:translateX(-50%)">12</div>
+      <div class="clock-label" style="right:6px;top:50%;transform:translateY(-50%)">3</div>
+      <div class="clock-label" style="bottom:6px;left:50%;transform:translateX(-50%)">6</div>
+      <div class="clock-label" style="left:6px;top:50%;transform:translateY(-50%)">9</div>
+    </div>
+  </div>
+  <div class="hygiene-bar-wrap">
+    <div class="hygiene-bar-label">HYGIENE STATUS</div>
+    <div class="hygiene-bar"><div class="hygiene-fill" id="hygiene-fill" style="width:100%"></div></div>
+  </div>
+  <div style="font-size:12px;color:var(--dim);text-align:center;margin-bottom:8px">Select how many hours after your last change:</div>
+  <div class="m3-time-slots" id="m3-time-slots">
+    <div class="time-slot" onclick="selectTime(2)">2 hrs</div>
+    <div class="time-slot" onclick="selectTime(3)">3 hrs</div>
+    <div class="time-slot" onclick="selectTime(4)">4 hrs</div>
+    <div class="time-slot" onclick="selectTime(5)">5 hrs</div>
+    <div class="time-slot" onclick="selectTime(6)">6 hrs</div>
+    <div class="time-slot" onclick="selectTime(8)">8 hrs</div>
+    <div class="time-slot" onclick="selectTime(12)">12 hrs</div>
+  </div>
+  <div style="font-size:11px;color:var(--dim);text-align:center;margin-top:6px" id="m3-status"></div>
+</div>
+
+<!-- ═══════════ MISSION 4 ═══════════ -->
+<div class="scr" id="s-m4">
+  <div class="bio-logo" style="text-align:center;margin-bottom:4px">Mission 04</div>
+  <div class="mission-title" style="font-size:clamp(13px,2.5vw,18px);margin-bottom:8px">THE UTERUS SAFE HOUSE</div>
+  <div class="m4-phase-label" id="m4-phase-label">PHASE 1 — STOCK THE SAFE HOUSE</div>
+  <div class="m4-progress"><div class="m4-prog-fill" id="m4-prog-fill" style="width:0%"></div></div>
+  <div class="safehouse" id="safehouse">
+    <div class="sh-label">🔴 UTERUS SAFE HOUSE</div>
+    <div class="sh-grid" id="sh-grid"></div>
+    <div class="sh-status" id="sh-status">Click cells to add lining material</div>
+  </div>
+  <div class="m4-controls" id="m4-controls">
+    <button class="m4-tool tool-build active" id="tool-build" onclick="setTool('build')">🧱 BUILD LINING</button>
+    <button class="m4-tool tool-sweep" id="tool-sweep" onclick="setTool('sweep')" disabled>🧹 SWEEP TOOL</button>
+    <button class="btn" id="m4-next-btn" onclick="m4Next()" style="display:none">NEXT PHASE →</button>
+  </div>
+  <!-- Phase 2 reflection -->
+  <div class="m4-reflect" id="m4-reflect" style="display:none">
+    <div style="font-size:14px;line-height:1.6;margin-bottom:12px;text-align:center;color:var(--dim)">Why did we sweep (clean) the Safe House?</div>
+    <div class="reflect-options" id="reflect-options">
+      <div class="reflect-opt" onclick="answerReflect(0)">The Special Guest (fertilised egg) did not arrive, so the lining is no longer needed and sheds — this is menstruation.</div>
+      <div class="reflect-opt" onclick="answerReflect(1)">The body forgets to keep the lining and removes it randomly.</div>
+      <div class="reflect-opt" onclick="answerReflect(2)">The lining was too thick and became painful, so the body clears it.</div>
+      <div class="reflect-opt" onclick="answerReflect(3)">Hormones cause the room to overheat and everything must be reset daily.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ MISSION 5 ═══════════ -->
+<div class="scr" id="s-m5">
+  <div class="bio-logo" style="text-align:center;margin-bottom:4px">Mission 05</div>
+  <div class="mission-title" style="font-size:clamp(13px,2.5vw,18px);margin-bottom:10px">GADGET LAB: PRODUCT SELECTION</div>
+  <div class="sc-dots" id="sc5-dots">
+    <div class="sc-dot active"></div><div class="sc-dot"></div><div class="sc-dot"></div>
+  </div>
+  <div class="gadget-scenarios">
+    <div class="scenario-header">
+      <div class="sc-title" id="sc5-title">SCENARIO 1 — SPORTS MISSION</div>
+      <div class="sc-question" id="sc5-question">Loading...</div>
+    </div>
+    <div class="gadgets-row" id="gadgets-row"></div>
+    <div class="rationale-box" id="sc5-rationale"></div>
+    <div style="text-align:center;margin-top:12px"><button class="btn" id="sc5-next-btn" onclick="m5Next()" style="display:none">NEXT SCENARIO →</button></div>
+  </div>
+</div>
+
+<!-- ═══════════ DEBRIEF ═══════════ -->
+<div class="scr" id="s-debrief">
+  <div class="badge-award" id="debrief-badge" style="background:rgba(201,168,76,.15);border:3px solid var(--gold)"></div>
+  <div class="bio-logo" style="text-align:center">MISSION COMPLETE</div>
+  <div class="mission-title" style="margin:8px 0" id="debrief-mission-name">—</div>
+  <div class="debrief-pts" id="debrief-pts">+100 pts</div>
+  <div class="dossier" style="max-width:480px;width:95%;margin-bottom:20px">
+    <div style="font-size:10px;letter-spacing:3px;color:var(--teal2);margin-bottom:6px">DR. PRIYA — DEBRIEF</div>
+    <div id="debrief-text" style="font-size:14px;line-height:1.7;color:var(--dim)">...</div>
+  </div>
+  <button class="btn btn-gold" onclick="goHub()">RETURN TO MISSION HUB →</button>
+</div>
+
+<!-- ═══════════ GRADUATION ═══════════ -->
+<div class="scr" id="s-grad">
+  <div class="cert-wrap">
+    <div class="cert-seal">🏛</div>
+    <div class="classified" style="margin-bottom:10px">B.I.O. Official Certification</div>
+    <div class="cert-title">SENIOR FIELD AGENT</div>
+    <div style="color:var(--dim);font-size:13px;margin:6px 0">This certifies that</div>
+    <div class="cert-name" id="cert-name">AGENT NAME</div>
+    <div style="color:var(--dim);font-size:13px">has successfully completed all five classified missions of</div>
+    <div style="font-family:'Orbitron',monospace;font-size:14px;color:var(--gold);margin:6px 0">OPERATION: CYCLE SECURE</div>
+    <div class="cert-badges" id="cert-badges"></div>
+    <div class="cert-rank">RANK: SENIOR FIELD AGENT</div>
+    <div style="font-family:'Orbitron',monospace;font-size:10px;color:var(--dim);margin-top:6px" id="cert-date"></div>
+  </div>
+  <div class="score-breakdown" id="score-breakdown"></div>
+  <div style="display:flex;gap:12px;margin-top:14px;flex-wrap:wrap;justify-content:center">
+    <button class="btn btn-gold" onclick="window.print()">🖨 PRINT CERTIFICATE</button>
+    <button class="btn-ghost" onclick="goHub()">RETURN TO HUB</button>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<script>
+// ═══════════════════════════════════════
+//  GAME STATE
+// ═══════════════════════════════════════
+let GS={
+  agentName:'Agent',
+  scores:{m1:0,m2:0,m3:0,m4:0,m5:0},
+  done:{m1:false,m2:false,m3:false,m4:false,m5:false},
+  badges:[],
+  currentMission:null
+};
+function saveGS(){try{localStorage.setItem('bio_gs',JSON.stringify(GS));}catch(e){}}
+function loadGS(){try{const d=localStorage.getItem('bio_gs');if(d)GS=JSON.parse(d);}catch(e){}}
+loadGS();
+
+// ═══════════════════════════════════════
+//  SCREEN HELPERS
+// ═══════════════════════════════════════
+function show(id){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+}
+function chromOn(title){
+  const c=document.getElementById('mission-chrome');c.classList.add('on');
+  document.getElementById('chrome-title').textContent=title;
+  document.getElementById('chrome-score-val').textContent=totalScore();
+}
+function chromOff(){document.getElementById('mission-chrome').classList.remove('on');}
+function setHandler(text,isDis=false){
+  const h=document.getElementById('handler');h.classList.add('on');
+  const b=document.getElementById('handler-bubble'),n=document.getElementById('handler-name'),t=document.getElementById('handler-text'),av=document.getElementById('handler-avatar');
+  if(isDis){b.className='handler-bubble dis-bubble';n.className='handler-name dis-name';n.textContent='D.I.S. BOT';av.textContent='🤖';}
+  else{b.className='handler-bubble';n.className='handler-name';n.textContent='Dr. Priya';av.textContent='👩‍🔬';}
+  t.textContent=text;
+}
+function hideHandler(){document.getElementById('handler').classList.remove('on');}
+function showToast(msg,color='var(--teal2)',dur=2500){
+  const t=document.getElementById('toast');t.textContent=msg;t.style.borderColor=color;t.style.color=color;t.style.display='block';
+  setTimeout(()=>t.style.display='none',dur);
+}
+function totalScore(){return Object.values(GS.scores).reduce((a,b)=>a+b,0);}
+function addBadge(id,emoji,label){if(!GS.badges.find(b=>b.id===id)){GS.badges.push({id,emoji,label});saveGS();}}
+
+// ═══════════════════════════════════════
+//  START
+// ═══════════════════════════════════════
+function startMission(){
+  const n=document.getElementById('agent-name-input').value.trim()||'Junior Agent';
+  GS.agentName=n;saveGS();
+  document.getElementById('hub-agent-name').textContent=n.toUpperCase();
+  document.getElementById('cert-name').textContent=n.toUpperCase();
+  goHub();
+}
+
+function goHub(){
+  chromOff();hideHandler();
+  document.getElementById('hub-agent-name').textContent=GS.agentName.toUpperCase();
+  document.getElementById('hub-total').textContent=totalScore();
+  renderHub();show('s-hub');
+  if(GS.done.m1&&GS.done.m2&&GS.done.m3&&GS.done.m4&&GS.done.m5){
+    document.getElementById('grad-btn').style.display='inline-block';
+  }
+}
+
+const MISSIONS=[
+  {id:'m1',num:'01',name:'SEQUENCE THE CODE',topic:'Phases of the Menstrual Cycle',lock:false},
+  {id:'m2',num:'02',name:'OPERATION MYTH-BUSTER',topic:'Menstrual Myths & Facts',lock:false},
+  {id:'m3',num:'03',name:'THE 4–6 HOUR STAKEOUT',topic:'Hygiene & Pad-Change Frequency',lock:false},
+  {id:'m4',num:'04',name:'THE UTERUS SAFE HOUSE',topic:'Uterine Lining Build & Shed',lock:false},
+  {id:'m5',num:'05',name:'GADGET LAB',topic:'Types of Menstrual Products',lock:false},
+];
+function renderHub(){
+  const g=document.getElementById('hub-grid');g.innerHTML='';
+  MISSIONS.forEach((m,i)=>{
+    const done=GS.done[m.id];
+    const pts=GS.scores[m.id]||0;
+    const div=document.createElement('div');
+    div.className='mission-folder'+(done?' done':'');
+    div.innerHTML=`<div class="mf-num">MISSION ${m.num}</div>
+      <div class="mf-name">${m.name}</div>
+      <div class="mf-topic">${m.topic}</div>
+      <div style="margin-top:8px;font-family:'Orbitron',monospace;font-size:11px;color:${done?'var(--success)':'var(--dim)'}">${done?'✅ '+pts+' PTS':'▶ AVAILABLE'}</div>
+      <div class="mf-status">${done?'✅':'📁'}</div>`;
+    div.onclick=()=>launchMission(m.id);
+    g.appendChild(div);
+  });
+}
+
+function launchMission(id){
+  GS.currentMission=id;
+  if(id==='m1')initM1();
+  else if(id==='m2')initM2();
+  else if(id==='m3')initM3();
+  else if(id==='m4')initM4();
+  else if(id==='m5')initM5();
+}
+
+// ═══════════════════════════════════════
+//  MISSION 1 — SEQUENCE THE CODE
+// ═══════════════════════════════════════
+const PHASES=[
+  {id:0,name:'MENSTRUATION',icon:'🔴',hint:'Lining sheds'},
+  {id:1,name:'FOLLICULAR',icon:'🌱',hint:'Follicle grows'},
+  {id:2,name:'OVULATION',icon:'⭕',hint:'Egg released'},
+  {id:3,name:'LUTEAL',icon:'🌕',hint:'Lining thickens'},
+];
+let m1State={slots:[null,null,null,null],timer:60,ivl:null,score:100,attempts:0,dragCard:null};
+
+function initM1(){
+  chromOn('MISSION 01 — SEQUENCE THE CODE');
+  setHandler("Agent! The D.I.S. has scrambled the Biological Blueprint. Restore the correct sequence of the menstrual cycle to unlock the vault!");
+  m1State={slots:[null,null,null,null],timer:60,ivl:null,score:100,attempts:0};
+  renderM1();show('s-m1');
+  startM1Timer();
+}
+
+function renderM1(){
+  // Render tray (shuffled)
+  const tray=document.getElementById('m1-tray');tray.innerHTML='';
+  const shuffled=[...PHASES].sort(()=>Math.random()-.5);
+  shuffled.forEach(p=>{
+    const placed=m1State.slots.includes(p.id);
+    const div=document.createElement('div');
+    div.className='phase-card'+(placed?' placed':'');
+    div.id='card-'+p.id;
+    div.draggable=true;
+    div.innerHTML=`<span class="phase-icon">${p.icon}</span><span class="phase-name">${p.name}<br><span style="font-size:9px;opacity:.6">${p.hint}</span></span>`;
+    div.addEventListener('dragstart',e=>{m1State.dragCard=p.id;div.classList.add('dragging');});
+    div.addEventListener('dragend',e=>{div.classList.remove('dragging');});
+    // Touch support
+    div.addEventListener('touchstart',e=>{m1State.dragCard=p.id;},{ passive:true});
+    tray.appendChild(div);
+  });
+  // Render slots
+  for(let i=0;i<4;i++){
+    const slot=document.getElementById('slot-'+i);
+    const pid=m1State.slots[i];
+    if(pid!==null){
+      const p=PHASES[pid];
+      slot.innerHTML=`<span class="slot-num">${i+1}</span><span class="phase-icon">${p.icon}</span><span class="phase-name">${p.name}</span>`;
+      slot.classList.add('filled');
+    } else {
+      slot.innerHTML=`<span class="slot-num">${i+1}</span><span style="opacity:.4;font-size:10px">DROP HERE</span>`;
+      slot.classList.remove('filled','correct','wrong');
+    }
+    // Drag/drop
+    slot.ondragover=e=>e.preventDefault();
+    slot.ondrop=e=>{e.preventDefault();placeCard(i);};
+    // Touch tap slot
+    slot.onclick=()=>{if(m1State.dragCard!==null){placeCard(i);m1State.dragCard=null;}};
+  }
+  // Card tap: select then tap slot
+  document.querySelectorAll('.phase-card:not(.placed)').forEach(card=>{
+    card.onclick=()=>{
+      document.querySelectorAll('.phase-card').forEach(c=>c.style.boxShadow='');
+      const pid=parseInt(card.id.split('-')[1]);
+      m1State.dragCard=pid;
+      card.style.boxShadow='0 0 0 3px var(--gold)';
+    };
+  });
+  updateM1CheckBtn();
+}
+
+function placeCard(slotIdx){
+  if(m1State.dragCard===null)return;
+  // Remove from any existing slot
+  m1State.slots=m1State.slots.map(s=>s===m1State.dragCard?null:s);
+  m1State.slots[slotIdx]=m1State.dragCard;
+  m1State.dragCard=null;
+  renderM1();
+}
+
+function updateM1CheckBtn(){
+  const btn=document.getElementById('m1-check-btn');
+  btn.disabled=m1State.slots.some(s=>s===null);
+}
+
+function checkM1(){
+  const correct=[0,1,2,3];
+  let allOk=true;
+  m1State.slots.forEach((pid,i)=>{
+    const slot=document.getElementById('slot-'+i);
+    if(pid===correct[i]){slot.classList.add('correct');}
+    else{slot.classList.add('wrong');allOk=false;}
+  });
+  if(allOk){
+    clearInterval(m1State.ivl);
+    const bonus=m1State.attempts===0&&m1State.timer>0?10:0;
+    const pts=Math.max(10,m1State.score)+bonus;
+    GS.scores.m1=pts;GS.done.m1=true;
+    addBadge('code-cracker','🔓','Code Cracker');
+    saveGS();
+    setTimeout(()=>showDebrief('m1',pts),800);
+  } else {
+    m1State.attempts++;m1State.score=Math.max(10,m1State.score-10);
+    showToast('❌ D.I.S. ALERT: Incorrect sequence! Try again.','var(--error)');
+    setHandler("That's not right, Agent. Remember: the cycle begins with shedding, then building, then releasing!",'true');
+    setTimeout(()=>{
+      m1State.slots.forEach((pid,i)=>document.getElementById('slot-'+i).classList.remove('correct','wrong'));
+      setHandler("Think carefully: Menstruation → Follicular → Ovulation → Luteal. You've got this!");
+    },2000);
+  }
+}
+
+function startM1Timer(){
+  clearInterval(m1State.ivl);
+  document.getElementById('m1-timer').textContent=m1State.timer;
+  document.getElementById('m1-timer-bar').style.width='100%';
+  m1State.ivl=setInterval(()=>{
+    m1State.timer--;
+    const pct=m1State.timer/60*100;
+    document.getElementById('m1-timer').textContent=m1State.timer;
+    document.getElementById('m1-timer-bar').style.width=pct+'%';
+    document.getElementById('m1-timer-bar').style.background=m1State.timer<15?'var(--error)':m1State.timer<30?'var(--warn)':'var(--teal2)';
+    if(m1State.timer<=15)document.getElementById('m1-timer').classList.add('urgent');
+    if(m1State.timer<=0){
+      clearInterval(m1State.ivl);
+      document.getElementById('m1-timer').classList.remove('urgent');
+      // Reveal correct answer
+      [0,1,2,3].forEach(i=>{
+        m1State.slots[i]=i;
+        const p=PHASES[i];
+        const slot=document.getElementById('slot-'+i);
+        slot.innerHTML=`<span class="slot-num">${i+1}</span><span class="phase-icon">${p.icon}</span><span class="phase-name">${p.name}</span>`;
+        slot.classList.add('filled','correct');
+      });
+      showToast('⏰ Time up! Correct sequence revealed.','var(--warn)',4000);
+      GS.scores.m1=10;GS.done.m1=true;addBadge('code-cracker','🔓','Code Cracker');saveGS();
+      setTimeout(()=>showDebrief('m1',10),3000);
+    }
+  },1000);
+}
+
+// ═══════════════════════════════════════
+//  MISSION 2 — MYTH BUSTER
+// ═══════════════════════════════════════
+const STATEMENTS=[
+  {text:"Touching pickles during menstruation spoils them.",type:'MYTH',explain:"Menstruation has no effect on food. Pickle spoilage is caused by bacteria and environmental factors only."},
+  {text:"Girls should not enter the kitchen while menstruating.",type:'MYTH',explain:"There is no scientific basis for this restriction. It stems from cultural misconceptions, not biology."},
+  {text:"Menstruation is a normal part of the reproductive cycle.",type:'FACT',explain:"Correct! It is a natural biological process experienced by people with a uterus during reproductive years."},
+  {text:"Girls should not exercise or play sports during their period.",type:'MYTH',explain:"Light to moderate exercise is actually beneficial and can reduce menstrual cramps and mood symptoms."},
+  {text:"Menstrual blood is dirty or impure.",type:'MYTH',explain:"Menstrual blood is a combination of blood, uterine lining tissue, and mucus. It is completely natural — not impure."},
+  {text:"Pads should be changed every 4–6 hours to prevent infection.",type:'FACT',explain:"Correct! Changing every 4–6 hours prevents bacterial growth, rash, and odour — essential hygiene practice."},
+  {text:"One should rest in bed for the entire duration of menstruation.",type:'MYTH',explain:"Normal activities including school attendance are entirely possible during menstruation. Rest only when needed."},
+  {text:"Biodegradable pads decompose faster than regular disposable pads.",type:'FACT',explain:"Correct! Biodegradable pads decompose in ~6 months vs. 500+ years for standard disposable pads."},
+  {text:"Menstruation only begins after marriage.",type:'MYTH',explain:"Menstruation begins at puberty (menarche), typically between ages 10–15. It is entirely unrelated to marital status."},
+  {text:"The uterine lining thickens to prepare for a possible fertilised egg.",type:'FACT',explain:"Correct! If fertilisation does not occur, the lining sheds — which is what we experience as menstruation."},
+];
+let m2State={queue:[],idx:0,score:0,streak:0,totalCorrect:0,retries:{}};
+
+function initM2(){
+  chromOn('MISSION 02 — MYTH BUSTER');
+  setHandler("Agent! The D.I.S. has seeded fake intel reports. Use your Bio-Scanner to classify each as VERIFIED INTEL or ENEMY DISINFORMATION!");
+  m2State={queue:[...STATEMENTS].sort(()=>Math.random()-.5),idx:0,score:0,streak:0,totalCorrect:0,retries:{}};
+  renderM2Card();show('s-m2');
+}
+
+function renderM2Card(){
+  const q=m2State.queue[m2State.idx];
+  if(!q){finishM2();return;}
+  document.getElementById('m2-statement').textContent=q.text;
+  document.getElementById('m2-counter').textContent=`Report ${m2State.idx+1} of ${m2State.queue.length}`;
+  document.getElementById('m2-prog-fill').style.width=(m2State.idx/m2State.queue.length*100)+'%';
+  document.getElementById('m2-score').textContent=m2State.score;
+  document.getElementById('m2-streak').textContent=m2State.streak;
+  const stamp=document.getElementById('m2-stamp');stamp.className='m2-stamp';stamp.textContent='';
+  // enable buttons
+  document.querySelectorAll('.m2-btn').forEach(b=>b.disabled=false);
+}
+
+function classifyM2(choice){
+  document.querySelectorAll('.m2-btn').forEach(b=>b.disabled=true);
+  const q=m2State.queue[m2State.idx];
+  const correct=choice===q.type;
+  const stamp=document.getElementById('m2-stamp');
+  const card=document.getElementById('m2-card');
+  if(correct){
+    m2State.score+=10;m2State.streak++;m2State.totalCorrect++;
+    stamp.textContent=q.type==='MYTH'?'NEUTRALISED ✓':'CONFIRMED ✓';
+    stamp.className='m2-stamp show '+(q.type==='MYTH'?'myth':'fact');
+    card.style.borderColor=q.type==='MYTH'?'var(--error)':'var(--success)';
+    showToast('✅ '+stamp.textContent+' +10 pts','var(--success)');
+    if(m2State.streak===5)addBadge('myth-l1','🔍','Myth-Buster Lv.1');
+    if(m2State.streak>=8)addBadge('myth-l2','🔎','Myth-Buster Expert');
+    setHandler(q.explain);
+    setTimeout(()=>{card.style.borderColor='rgba(201,168,76,.4)';m2State.idx++;renderM2Card();},2000);
+  } else {
+    m2State.streak=0;
+    stamp.textContent='⚠ INCORRECT';stamp.className='m2-stamp show myth';
+    setHandler(q.explain,true);
+    showToast('❌ D.I.S. ALERT: Wrong classification!','var(--error)');
+    // Re-queue card
+    if(!m2State.retries[m2State.idx]){
+      m2State.retries[m2State.idx]=true;
+      m2State.queue.push(q);
+    }
+    setTimeout(()=>{card.style.borderColor='rgba(201,168,76,.4)';m2State.idx++;renderM2Card();},2500);
+  }
+  document.getElementById('m2-score').textContent=m2State.score;
+  document.getElementById('m2-streak').textContent=m2State.streak;
+}
+
+function finishM2(){
+  const perfect=m2State.totalCorrect>=STATEMENTS.length;
+  const bonus=perfect?10:0;
+  const pts=Math.min(100,m2State.score)+bonus;
+  GS.scores.m2=pts;GS.done.m2=true;
+  addBadge('myth-neutraliser','🎯','Myth Neutraliser');saveGS();
+  showDebrief('m2',pts);
+}
+
+// ═══════════════════════════════════════
+//  MISSION 3 — 4-6 HOUR STAKEOUT
+// ═══════════════════════════════════════
+const SCENARIOS_M3=[
+  {name:'School Day',start:'8:00 AM',desc:'Standard school day, 12hrs'},
+  {name:'Sports Event',start:'9:00 AM',desc:'8hr intensive sports day'},
+  {name:'Overnight Mission',start:'10:00 PM',desc:'12hr overnight stakeout'},
+];
+let m3State={currentSc:0,done:[false,false,false],score:0,hygieneLevel:100,startHour:8};
+
+function initM3(){
+  chromOn('MISSION 03 — 4-6 HOUR STAKEOUT');
+  setHandler("Agent, you're on a stakeout! Choose when to change your hygiene supplies to stay Field-Ready. The correct interval is every 4–6 hours.");
+  m3State={currentSc:0,done:[false,false,false],score:0,hygieneLevel:100,startHour:8};
+  selectScenario(0);show('s-m3');
+}
+
+function selectScenario(idx){
+  if(m3State.done[idx])return;
+  m3State.currentSc=idx;
+  document.querySelectorAll('.scenario-btn').forEach((b,i)=>{
+    b.classList.remove('active');
+    if(m3State.done[i])b.classList.add(m3State.doneResult&&m3State.doneResult[i]?'done-ok':'done-bad');
+  });
+  document.getElementById('sc-'+idx).classList.add('active');
+  const hours=[8,9,22];
+  m3State.startHour=hours[idx];
+  updateClock(hours[idx],0);
+  document.getElementById('m3-question').textContent=`Stakeout begins at ${SCENARIOS_M3[idx].start}. When will you next change your pad?`;
+  document.getElementById('m3-status').textContent='';
+  document.getElementById('hygiene-fill').style.width='100%';
+  document.getElementById('hygiene-fill').style.background='linear-gradient(90deg,var(--success),var(--teal2))';
+  document.querySelectorAll('.time-slot').forEach(s=>s.classList.remove('selected'));
+}
+
+function updateClock(hour,minute){
+  const hDeg=(hour%12)/12*360+minute/60*30-90;
+  const mDeg=minute/60*360-90;
+  document.getElementById('clock-hour').style.transform=`rotate(${hDeg+90}deg) translateX(-50%)`;
+  document.getElementById('clock-minute').style.transform=`rotate(${mDeg+90}deg) translateX(-50%)`;
+}
+
+function selectTime(hrs){
+  document.querySelectorAll('.time-slot').forEach(s=>s.classList.remove('selected'));
+  event.target.classList.add('selected');
+  // Animate clock to new time
+  const newHour=(m3State.startHour+hrs)%24;
+  updateClock(newHour,0);
+  // Evaluate
+  let result,msg,hyg;
+  if(hrs>=4&&hrs<=6){result='ok';msg='🟢 PEAK HYGIENE MAINTAINED! Perfect interval, Agent.';hyg=100;}
+  else if(hrs>6){result='bad';msg='🔴 ALARM TRIGGERED! Too long — risk of bacterial growth and rash.';hyg=40;}
+  else{result='warn';msg='🟡 CAUTION: Too soon. Conserve resources, Agent.';hyg=80;}
+  document.getElementById('m3-status').textContent=msg;
+  document.getElementById('hygiene-fill').style.width=hyg+'%';
+  document.getElementById('hygiene-fill').style.background=hyg===100?'linear-gradient(90deg,var(--success),var(--teal2))':hyg>60?'linear-gradient(90deg,var(--warn),#f39c12)':'linear-gradient(90deg,var(--error),#c0392b)';
+  const pts=result==='ok'?30:result==='warn'?10:0;
+  m3State.score+=pts;
+  m3State.done[m3State.currentSc]=true;
+  if(!m3State.doneResult)m3State.doneResult={};
+  m3State.doneResult[m3State.currentSc]=result==='ok';
+  document.getElementById('sc-'+m3State.currentSc).classList.remove('active');
+  document.getElementById('sc-'+m3State.currentSc).classList.add(result==='ok'?'done-ok':'done-bad');
+  if(result==='ok')showToast('+30 pts — Peak Hygiene!','var(--success)');
+  else if(result==='bad')setHandler("Staying too long increases bacterial growth risk, causes rash, and odour. Always change every 4–6 hours!",true);
+  else setHandler("Good hygiene practice involves not changing too frequently — it wastes resources. 4–6 hours is the ideal window.");
+  if(m3State.done.every(d=>d)){
+    const bonus=Object.values(m3State.doneResult).every(r=>r)?10:0;
+    const pts=Math.min(100,m3State.score)+bonus;
+    if(bonus)addBadge('hygiene-hero','🛡','Hygiene Hero');
+    GS.scores.m3=pts;GS.done.m3=true;saveGS();
+    setTimeout(()=>showDebrief('m3',pts),1800);
+  }
+}
+
+// ═══════════════════════════════════════
+//  MISSION 4 — SAFE HOUSE
+// ═══════════════════════════════════════
+let m4State={phase:1,cells:new Set(),tool:'build',totalCells:24,errors:0};
+
+function initM4(){
+  chromOn('MISSION 04 — THE UTERUS SAFE HOUSE');
+  setHandler("Agent, the Uterus Safe House needs preparation for a Special Guest. Build the lining by clicking the cells!");
+  m4State={phase:1,cells:new Set(),tool:'build',totalCells:24,errors:0};
+  renderSafeHouse();show('s-m4');
+  document.getElementById('m4-reflect').style.display='none';
+  document.getElementById('m4-controls').style.display='flex';
+  document.getElementById('tool-build').classList.add('active');
+  document.getElementById('tool-sweep').disabled=true;
+  document.getElementById('tool-sweep').classList.remove('active');
+  document.getElementById('m4-next-btn').style.display='none';
+  document.getElementById('m4-phase-label').textContent='PHASE 1 — STOCK THE SAFE HOUSE';
+  document.getElementById('m4-prog-fill').style.width='0%';
+  document.getElementById('m4-prog-fill').style.background='var(--error)';
+  updateSHStatus();
+}
+
+function renderSafeHouse(){
+  const grid=document.getElementById('sh-grid');grid.innerHTML='';
+  for(let i=0;i<m4State.totalCells;i++){
+    const cell=document.createElement('div');
+    cell.className='sh-cell'+(m4State.cells.has(i)?' filled':'');
+    cell.textContent=m4State.cells.has(i)?'🧱':'';
+    cell.onclick=()=>clickCell(i);
+    grid.appendChild(cell);
+  }
+}
+
+function clickCell(i){
+  if(m4State.tool==='build'&&m4State.phase===1){
+    m4State.cells.add(i);
+  } else if(m4State.tool==='sweep'&&m4State.phase===2){
+    m4State.cells.delete(i);
+    document.querySelectorAll('.sh-cell')[i].classList.add('swept');
+    setTimeout(()=>{
+      const c=document.querySelectorAll('.sh-cell')[i];
+      if(c)c.classList.remove('swept','filled');
+    },400);
+  }
+  renderSafeHouse();
+  updateSHStatus();
+}
+
+function updateSHStatus(){
+  const filled=m4State.cells.size;
+  const total=m4State.totalCells;
+  const pct=filled/total*100;
+  document.getElementById('m4-prog-fill').style.width=pct+'%';
+  if(m4State.phase===1){
+    document.getElementById('sh-status').textContent=`Lining: ${filled}/${total} blocks placed`;
+    if(filled>=total){
+      document.getElementById('sh-status').textContent='✅ SAFE HOUSE READY — Guest can arrive!';
+      document.getElementById('m4-next-btn').style.display='inline-block';
+      showToast('Safe House fully stocked! +50 pts','var(--success)');
+      setHandler("Excellent work! The uterine lining is fully built — ready to nourish a fertilised egg if it arrives.");
+    }
+  } else {
+    document.getElementById('sh-status').textContent=`Clearing: ${total-filled}/${total} blocks remaining`;
+    if(filled===0){
+      document.getElementById('sh-status').textContent='✅ ROOM CLEARED — MENSTRUATION COMPLETE!';
+      // Show reflection
+      document.getElementById('m4-controls').style.display='none';
+      document.getElementById('m4-reflect').style.display='block';
+      document.getElementById('m4-phase-label').textContent='PHASE 2 — REFLECTION CHECK';
+    }
+  }
+}
+
+function setTool(t){
+  m4State.tool=t;
+  document.getElementById('tool-build').classList.toggle('active',t==='build');
+  document.getElementById('tool-sweep').classList.toggle('active',t==='sweep');
+}
+
+function m4Next(){
+  // Phase 1 → Phase 2
+  m4State.phase=2;m4State.cells=new Set([...Array(m4State.totalCells).keys()]);
+  document.getElementById('m4-phase-label').textContent='PHASE 2 — CLEAN THE SAFE HOUSE';
+  document.getElementById('m4-prog-fill').style.background='var(--success)';
+  document.getElementById('m4-prog-fill').style.width='100%';
+  document.getElementById('tool-build').disabled=true;document.getElementById('tool-build').classList.remove('active');
+  document.getElementById('tool-sweep').disabled=false;setTool('sweep');
+  document.getElementById('m4-next-btn').style.display='none';
+  setHandler("The Special Guest (fertilised egg) has not arrived. Sweep the room clean — this is what happens during menstruation!");
+  renderSafeHouse();updateSHStatus();
+}
+
+function answerReflect(idx){
+  const opts=document.querySelectorAll('.reflect-opt');
+  opts.forEach(o=>o.style.pointerEvents='none');
+  if(idx===0){
+    opts[0].classList.add('selected-ok');
+    showToast('✅ CORRECT! +50 pts','var(--success)');
+    addBadge('safe-house','🏠','Safe House Commander');
+    const pts=50+50;
+    GS.scores.m4=pts;GS.done.m4=true;saveGS();
+    setHandler("Perfect! When the fertilised egg doesn't arrive, the body no longer needs the thickened lining. It sheds — that's menstruation. The cycle then begins again.");
+    setTimeout(()=>showDebrief('m4',pts),2000);
+  } else {
+    opts[idx].classList.add('selected-bad');
+    opts[0].classList.add('selected-ok');
+    showToast('❌ Incorrect. See correct answer.','var(--error)');
+    setHandler("Not quite. The correct answer is: the fertilised egg did not arrive, so the lining is no longer needed and sheds — this is menstruation.",true);
+    const pts=50+10;
+    GS.scores.m4=pts;GS.done.m4=true;m4State.errors++;saveGS();
+    setTimeout(()=>showDebrief('m4',pts),3000);
+  }
+}
+
+// ═══════════════════════════════════════
+//  MISSION 5 — GADGET LAB
+// ═══════════════════════════════════════
+const GADGETS=[
+  {id:'disposable',name:'DISPOSABLE PAD',icon:'🟦',desc:'Adhesive backing, widely available, convenient',decomp:'500+ years',score:0},
+  {id:'cloth',name:'CLOTH PAD',icon:'🟩',desc:'Reusable, washable, economical, eco-friendly',decomp:'Biodegrades',score:0},
+  {id:'biodeg',name:'BIODEGRADABLE PAD',icon:'🌿',desc:'Eco-forward, decomposes in ~6 months',decomp:'~6 months',score:0},
+];
+const SCENARIOS5=[
+  {title:'SCENARIO 1 — SPORTS MISSION',question:'High physical activity. Which gadget offers the best secure fit for field movement?',answer:'disposable',rationale:'Disposable pads have strong adhesive backing that stays secure during active movement. Ideal for high-activity scenarios.'},
+  {title:'SCENARIO 2 — SCHOOL DAY',question:'Standard school day, cost-conscious. Which gadget is most economical over a full academic year?',answer:'cloth',rationale:'Cloth pads are reusable and washable, making them the most economical choice over time compared to daily disposable purchases.'},
+  {title:'SCENARIO 3 — ECO MISSION',question:'Environmental conservation assignment. Which gadget aligns with the Green Mission mandate?',answer:'biodeg',rationale:'Biodegradable pads decompose in ~6 months vs. 500+ years for standard pads — the clear choice for environmental impact.'},
+];
+let m5State={currentSc:0,done:[false,false,false],score:0,errors:0};
+
+function initM5(){
+  chromOn('MISSION 05 — GADGET LAB');
+  setHandler("Agent, welcome to the Gadget Lab! Each mission environment needs the right gear. Study the scenarios and select the optimal menstrual hygiene equipment.");
+  m5State={currentSc:0,done:[false,false,false],score:0,errors:0};
+  renderM5Scenario();show('s-m5');
+}
+
+function renderM5Scenario(){
+  const sc=SCENARIOS5[m5State.currentSc];
+  document.getElementById('sc5-title').textContent=sc.title;
+  document.getElementById('sc5-question').textContent=sc.question;
+  document.getElementById('sc5-rationale').className='rationale-box';
+  document.getElementById('sc5-next-btn').style.display='none';
+  // Dots
+  const dots=document.getElementById('sc5-dots');
+  dots.querySelectorAll('.sc-dot').forEach((d,i)=>{
+    d.className='sc-dot'+(i===m5State.currentSc?' active':m5State.done[i]?' done':'');
+  });
+  // Gadgets
+  const row=document.getElementById('gadgets-row');row.innerHTML='';
+  GADGETS.forEach(g=>{
+    const div=document.createElement('div');div.className='gadget-card';
+    div.innerHTML=`<div class="gadget-icon">${g.icon}</div>
+      <div class="gadget-name">${g.name}</div>
+      <div class="gadget-desc">${g.desc}</div>
+      <div class="gadget-desc" style="margin-top:4px;color:var(--teal2)">Decomp: ${g.decomp}</div>`;
+    div.onclick=()=>selectGadget(g.id);
+    row.appendChild(div);
+  });
+}
+
+function selectGadget(gadgetId){
+  document.querySelectorAll('.gadget-card').forEach(c=>c.style.pointerEvents='none');
+  const sc=SCENARIOS5[m5State.currentSc];
+  const correct=gadgetId===sc.answer;
+  const cards=document.querySelectorAll('.gadget-card');
+  const gadgetIdx={disposable:0,cloth:1,biodeg:2};
+  cards[gadgetIdx[gadgetId]].classList.add(correct?'selected-ok':'selected-bad');
+  if(!correct){cards[gadgetIdx[sc.answer]].classList.add('selected-ok');}
+  const ration=document.getElementById('sc5-rationale');
+  ration.textContent=sc.rationale;ration.classList.add('show');
+  if(correct){
+    m5State.score+=33;
+    showToast('✅ GEAR CONFIRMED! +33 pts','var(--success)');
+    setHandler(sc.rationale);
+    if(m5State.currentSc===2)addBadge('green-agent','🌿','Green Agent');
+  } else {
+    m5State.errors++;
+    showToast('❌ Sub-optimal choice. See comparison below.','var(--error)');
+    setHandler(sc.rationale,true);
+  }
+  m5State.done[m5State.currentSc]=true;
+  const nextBtn=document.getElementById('sc5-next-btn');
+  if(m5State.currentSc<2)nextBtn.style.display='inline-block';
+  else{
+    nextBtn.style.display='none';
+    setTimeout(()=>finishM5(),2000);
+  }
+}
+
+function m5Next(){
+  m5State.currentSc++;
+  document.querySelectorAll('.gadget-card').forEach(c=>c.style.pointerEvents='auto');
+  renderM5Scenario();
+}
+
+function finishM5(){
+  const bonus=m5State.errors===0?1:0;
+  const pts=Math.min(100,m5State.score+bonus);
+  GS.scores.m5=pts;GS.done.m5=true;saveGS();
+  showDebrief('m5',pts);
+}
+
+// ═══════════════════════════════════════
+//  DEBRIEF
+// ═══════════════════════════════════════
+const DEBRIEFS={
+  m1:{badge:'🔓',name:'CODE CRACKER',color:'rgba(201,168,76,.15)',border:'var(--gold)',text:"The menstrual cycle has four phases. Menstruation is when the uterine lining sheds. During the Follicular Phase, a follicle grows. Ovulation releases the egg. The Luteal Phase prepares the lining again. This 28–30 day cycle is a perfectly coordinated biological process!"},
+  m2:{badge:'🎯',name:'MYTH NEUTRALISER',color:'rgba(46,117,182,.15)',border:'var(--teal)',text:"Agent, you've dismantled enemy disinformation! Menstruation is a completely natural biological process. Cultural myths about impurity or restrictions have no scientific basis. Accurate knowledge is the best weapon against stigma."},
+  m3:{badge:'🛡',name:'HYGIENE HERO',color:'rgba(39,174,96,.15)',border:'var(--success)',text:"Excellent stakeout performance! Changing menstrual hygiene products every 4–6 hours is essential to prevent bacterial growth, rash, and infection. Too long creates health risks; too short wastes resources. The 4–6 hour window is your sweet spot."},
+  m4:{badge:'🏠',name:'SAFE HOUSE COMMANDER',color:'rgba(231,76,60,.15)',border:'var(--error)',text:"Mission accomplished! The uterine lining thickens each cycle to prepare for a fertilised egg. When fertilisation doesn't occur, the lining is no longer needed and sheds — this is menstruation. The cycle then restarts. This is perfectly normal biology!"},
+  m5:{badge:'🌿',name:'GREEN AGENT',color:'rgba(78,205,196,.15)',border:'var(--teal2)',text:"Excellent gear selection! Disposable pads are great for active scenarios. Cloth pads are the economical long-term choice. Biodegradable pads take the lead on environmental impact, decomposing in ~6 months compared to 500+ years for standard pads."},
+};
+
+function showDebrief(missionId,pts){
+  const d=DEBRIEFS[missionId];
+  const badge=document.getElementById('debrief-badge');
+  badge.textContent=d.badge;badge.style.background=d.color;badge.style.borderColor=d.border;
+  document.getElementById('debrief-mission-name').textContent=d.name;
+  document.getElementById('debrief-pts').textContent='+'+pts+' PTS EARNED';
+  document.getElementById('debrief-text').textContent=d.text;
+  chromOff();hideHandler();show('s-debrief');
+  document.getElementById('chrome-score-val').textContent=totalScore();
+}
+
+// ═══════════════════════════════════════
+//  GRADUATION
+// ═══════════════════════════════════════
+function checkGraduation(){
+  if(!(GS.done.m1&&GS.done.m2&&GS.done.m3&&GS.done.m4&&GS.done.m5)){
+    showToast('Complete all 5 missions first, Agent!','var(--warn)');return;
+  }
+  addBadge('senior-agent','🏛','Senior Field Agent');
+  const perfect=totalScore()>=500;
+  if(perfect)addBadge('perfect-intel','💯','Perfect Intel');
+  saveGS();showGraduation();
+}
+
+function showGraduation(){
+  chromOff();hideHandler();
+  document.getElementById('cert-name').textContent=GS.agentName.toUpperCase();
+  document.getElementById('cert-date').textContent=new Date().toLocaleDateString('en-IN',{year:'numeric',month:'long',day:'numeric'});
+  // Badges
+  const bc=document.getElementById('cert-badges');bc.innerHTML='';
+  GS.badges.forEach(b=>{
+    const span=document.createElement('span');span.className='cert-badge';span.textContent=b.emoji;span.title=b.label;
+    bc.appendChild(span);
+  });
+  // Score breakdown
+  const sb=document.getElementById('score-breakdown');
+  sb.innerHTML=`
+    <div class="sb-row"><span class="sb-name">Mission 01 — Sequence the Code</span><span class="sb-pts">${GS.scores.m1} pts</span></div>
+    <div class="sb-row"><span class="sb-name">Mission 02 — Myth Buster</span><span class="sb-pts">${GS.scores.m2} pts</span></div>
+    <div class="sb-row"><span class="sb-name">Mission 03 — 4–6 Hour Stakeout</span><span class="sb-pts">${GS.scores.m3} pts</span></div>
+    <div class="sb-row"><span class="sb-name">Mission 04 — Safe House</span><span class="sb-pts">${GS.scores.m4} pts</span></div>
+    <div class="sb-row"><span class="sb-name">Mission 05 — Gadget Lab</span><span class="sb-pts">${GS.scores.m5} pts</span></div>
+    <div class="sb-row" style="background:rgba(201,168,76,.06)"><span class="sb-name" style="color:var(--white);font-weight:800">TOTAL SCORE</span><span class="sb-pts" style="font-size:18px">${totalScore()} / 500 pts</span></div>`;
+  show('s-grad');
+}
+
+// Sync hub button visibility
+document.addEventListener('DOMContentLoaded',()=>{
+  if(GS.agentName&&GS.agentName!=='Junior Agent'){
+    document.getElementById('agent-name-input').value=GS.agentName;
+  }
+});
+
+// Input enter key
+document.getElementById('agent-name-input').addEventListener('keydown',e=>{
+  if(e.key==='Enter')startMission();
+});
+</script>
+</body>
+</html>
